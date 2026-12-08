@@ -2,6 +2,8 @@
 
 Run a relay so your Postapad devices can find each other and send notes over the internet. This kit sets one up in about 15 minutes, either on Cloudflare's free plan or in Docker on a server you control. [한국어](README.ko.md)
 
+> **Not yet tested on a real deployment.** Relay 0.1.0 passes the automated tests, but nobody has yet run this kit end to end on a real Cloudflare account or a real server. The steps below may have gaps. If something does not work, please [open an issue](https://github.com/postapad/postapad/issues).
+
 ## What a relay is
 
 Postapad sends notes directly between your devices when it can. When two devices cannot reach each other directly (they are on different networks, or behind routers that block connections), they need a relay. The relay is a small server that lets the two devices find each other and set up a connection. If the relay operator turns on the forwarder, it can also pass the encrypted data along when a direct connection is impossible.
