@@ -77,7 +77,8 @@ To check the relay yourself, open the `https://` version of the address in a bro
   ./deploy.sh
   ```
 
-  Paste the token itself (not its hash) into the relay's token field in Postapad.
+  Paste the token itself (not its hash) into the access token field next to the relay in **Settings > Sharing**. Postapad keeps it on that device only and sends it in the first message on the connection, never in the address.
+- **Only your own web app:** set `RELAY_ALLOWED_ORIGINS = "https://your-postapad.example"` (several origins separated by commas) in `wrangler.toml` so other websites cannot make their visitors use your quota. Programs that send no `Origin` header, such as the desktop app, are not affected. It is not a password; use token mode for that.
 
 ## Path 2: Docker
 
@@ -137,10 +138,11 @@ These are the protocol defaults. You can change them in `relay.toml` (Docker) or
 - 8 connections per address, and 10 pairing codes and 30 joins per minute per address.
 - 20 messages per second per connection, with a burst of 60.
 - A room or pairing code lasts 10 minutes when nobody uses it.
-- Up to 10,000 rooms at once.
+- Up to 10,000 session rooms and 2,000 pairing rooms at once. One connection may sit in 32 rooms (2 of them pairing rooms), and one address may hold 128 seats (16 of them pairing seats), counting IPv6 addresses by their /64 network.
+- One connection may have 4 pairing codes open at once, and one address 8. A code that nobody joined is released when its owner leaves. When a limit is reached, Postapad says the relay is busy and to try again in a minute.
 - The forwarder is off by default. When it is on, it allows 64 MiB per room per day.
 
-The Cloudflare free plan has its own request and Durable Object limits. A busy relay can reach them, and then it may stop answering until the limit resets.
+The Cloudflare free plan has its own request and Durable Object limits. The relay saves only what must survive a restart (who holds which seat, and the code table), a few seconds after a change and only when it changed, so everyday use stays far below the plan's daily write allowance. A very busy relay can still reach the limits, and then it may stop answering until the limit resets.
 
 ## Troubleshooting
 

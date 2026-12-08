@@ -15,7 +15,15 @@ token_sha256 = []                # Token mode only: hex SHA-256 of each allowed 
                                  # Make one with: printf '%s' 'your-token' | sha256sum
 
 [limits]                         # Protocol defaults shown.
-# max_rooms = 10000
+# max_rooms = 10000              # session rooms; pairing rooms are counted apart (max_pairing_rooms = 2000)
+# max_rooms_per_conn = 32
+# max_pairing_rooms_per_conn = 2
+# max_seats_per_ip = 128         # IPv6 addresses count by their /64 network
+# max_pairing_seats_per_ip = 16
+# max_nameplates_per_conn = 4    # pairing codes one connection may have open at once
+# max_nameplates_per_ip = 8
+# nameplate_closed_hold_ms = 60000
+# max_queued_total = 4096        # messages waiting for devices that are away, whole relay
 # max_sockets_per_ip = 8
 # allocate_per_min = 10
 # joins_per_min = 30
