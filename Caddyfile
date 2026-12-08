@@ -1,0 +1,4 @@
+{$POSTAPAD_DOMAIN} {
+	# WebSocket upgrades (the relay's address is the root path, "/") pass through reverse_proxy as they are.
+	reverse_proxy relay:8787
+}

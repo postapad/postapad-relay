@@ -1,0 +1,8 @@
+# Your own settings and secrets
+.env
+relay.toml
+wrangler.toml
+
+# Files the Cloudflare deploy script creates
+.work/
+.wrangler/

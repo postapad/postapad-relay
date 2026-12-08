@@ -1,0 +1,40 @@
+# Postapad relay behind Caddy, which gets and renews the TLS certificate by itself.
+# Needs: a domain name pointing at this machine, and ports 80 and 443 open.
+# Start with: cp .env.example .env && cp relay.example.toml relay.toml && docker compose up -d
+services:
+  relay:
+    # Pinned by digest. The relay release fills in the digest of the published image; until then this line
+    # is a placeholder and Compose will refuse to start the service.
+    image: ghcr.io/postapad/postapad-relay:0.1.0@sha256:RELEASE_FILLS_IMAGE_DIGEST
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--config", "/config/relay.toml"]
+    volumes:
+      - ./relay.toml:/config/relay.toml:ro
+    environment:
+      # Caddy appends the real client address to X-Forwarded-For; the relay reads the last entry.
+      POSTAPAD_RELAY_CLIENT_IP_HEADER: x-forwarded-for
+    # Not published: only Caddy reaches the relay, over the compose network.
+    expose:
+      - "8787"
+
+  caddy:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    depends_on:
+      - relay
+    environment:
+      POSTAPAD_DOMAIN: ${POSTAPAD_DOMAIN:?set POSTAPAD_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

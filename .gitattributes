@@ -1,0 +1,5 @@
+# deploy.sh and the Caddyfile must keep LF endings on Windows checkouts, or bash and Caddy fail.
+*.sh text eol=lf
+Caddyfile text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf

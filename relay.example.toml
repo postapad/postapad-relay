@@ -1,0 +1,34 @@
+# Relay settings for the Docker path. Copy to relay.toml and edit; compose.yaml mounts relay.toml.
+# Every key is optional. The values shown are the defaults unless noted.
+# Flags and POSTAPAD_RELAY_* environment variables override this file. The container already sets
+# POSTAPAD_RELAY_BIND=0.0.0.0:8787 so that Caddy can reach it; leave bind as it is.
+
+bind = "127.0.0.1:8787"
+allowed_origins = []             # Leave empty so the web app and the desktop app can both connect.
+client_ip_header = ""            # Set by compose.yaml (x-forwarded-for, written by Caddy).
+send_queue = 256
+
+[auth]
+mode = "public"                  # "public": anyone can use the relay (rate limits still apply).
+                                 # "token": only clients that present an allowed token.
+token_sha256 = []                # Token mode only: hex SHA-256 of each allowed token, never the tokens.
+                                 # Make one with: printf '%s' 'your-token' | sha256sum
+
+[limits]                         # Protocol defaults shown.
+# max_rooms = 10000
+# max_sockets_per_ip = 8
+# allocate_per_min = 10
+# joins_per_min = 30
+# msg_rate = 20
+# msg_burst = 60
+# room_capacity = 2
+
+[forward]                        # Ciphertext forwarder, for devices that cannot reach each other directly.
+enabled = false                  # Off by default. Its payloads stay encrypted; it uses bandwidth and quota.
+
+# [[ice]]                        # STUN or TURN servers the relay hands to clients. Optional.
+# urls = ["stun:stun.example.com:3478"]
+
+[log]
+level = "info"                   # error, warn, info or debug. The relay never logs note content, room IDs,
+                                 # tokens or client addresses at any level.
