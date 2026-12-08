@@ -3,9 +3,8 @@
 # Start with: cp .env.example .env && cp relay.example.toml relay.toml && docker compose up -d
 services:
   relay:
-    # Pinned by digest. The relay release fills in the digest of the published image; until then this line
-    # is a placeholder and Compose will refuse to start the service.
-    image: ghcr.io/postapad/postapad-relay:0.1.0@sha256:RELEASE_FILLS_IMAGE_DIGEST
+    # Pinned by digest: the image published with relay 0.1.0. A new relay release updates this line.
+    image: ghcr.io/postapad/postapad-relay:0.1.0@sha256:36634c30f4c5bf2b7fc5528d5293e2c90a070953b94e5d21989deb861aebac76
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
