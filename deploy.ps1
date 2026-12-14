@@ -1,7 +1,8 @@
 # Deploys the Postapad relay to Cloudflare Workers (free plan). Windows PowerShell 5.1 or PowerShell 7.
 #
 # Same steps as deploy.sh: download the pinned bundle from the relay release, check its SHA-256 against
-# the release's SHA256SUMS, and only then run wrangler from inside the bundle.
+# the digest pinned in checksums.txt (committed in this kit, not taken from the release), and only then
+# run wrangler from inside the bundle.
 #
 #   .\deploy.ps1                    deploy (or update) the relay
 #   .\deploy.ps1 wrangler <args>    run any wrangler command for the relay, e.g. secret put, tail
@@ -44,24 +45,24 @@ if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force -Path $Work | Out-Null
 
 $TarPath = Join-Path $Work "$Bundle.tar.gz"
-$SumsPath = Join-Path $Work 'SHA256SUMS'
+$SumsPath = Join-Path $Here 'checksums.txt'
 
 Write-Host "Downloading relay $RelayVersion from the release..."
 try {
     Invoke-WebRequest -UseBasicParsing -Uri "$Base/$Bundle.tar.gz" -OutFile $TarPath -ErrorAction Stop
-    Invoke-WebRequest -UseBasicParsing -Uri "$Base/SHA256SUMS" -OutFile $SumsPath -ErrorAction Stop
 } catch {
     Fail "download failed ($Base). Is relay-v$RelayVersion published?"
 }
 
+if (-not (Test-Path $SumsPath)) { Fail 'checksums.txt is missing next to this script. Nothing was deployed.' }
 $entry = Get-Content $SumsPath | Where-Object {
     (($_ -split '\s+')[-1]).TrimStart('*') -eq "$Bundle.tar.gz"
 } | Select-Object -First 1
-if (-not $entry) { Fail "SHA256SUMS has no entry for $Bundle.tar.gz. Nothing was deployed." }
+if (-not $entry) { Fail "checksums.txt has no pinned digest for $Bundle.tar.gz (relay $RelayVersion). Get a newer copy of this kit. Nothing was deployed." }
 $expected = ($entry -split '\s+')[0]
 $actual = (Get-FileHash -Algorithm SHA256 -Path $TarPath).Hash
 if ($actual -ine $expected) {
-    Fail "checksum mismatch for $Bundle.tar.gz. The download is not the published bundle. Nothing was deployed."
+    Fail "checksum mismatch for $Bundle.tar.gz. The download is not the bundle this kit pins. Nothing was deployed."
 }
 Write-Host 'Checksum OK.'
 

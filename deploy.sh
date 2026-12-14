@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Deploys the Postapad relay to Cloudflare Workers (free plan).
 #
-# It downloads the pinned bundle from the relay release, checks its SHA-256 against the release's
-# SHA256SUMS, and only then runs wrangler from inside the bundle.
+# It downloads the pinned bundle from the relay release, checks its SHA-256 against the digest pinned in
+# checksums.txt (committed in this kit, not taken from the release), and only then runs wrangler from
+# inside the bundle.
 #
 #   ./deploy.sh                    deploy (or update) the relay
 #   ./deploy.sh wrangler <args>    run any wrangler command for the relay, e.g. secret put, tail
@@ -45,14 +46,14 @@ mkdir -p "$work"
 echo "Downloading relay ${RELAY_VERSION} from the release..."
 curl -fsSL -o "$work/$bundle.tar.gz" "$base/$bundle.tar.gz" \
   || die "download failed: $base/$bundle.tar.gz (is relay-v${RELAY_VERSION} published?)"
-curl -fsSL -o "$work/SHA256SUMS" "$base/SHA256SUMS" \
-  || die "download failed: $base/SHA256SUMS"
 
-expected="$(awk -v f="$bundle.tar.gz" '{ name = $2; sub(/^\*/, "", name); if (name == f) print $1 }' "$work/SHA256SUMS")"
-[ -n "$expected" ] || die "SHA256SUMS has no entry for $bundle.tar.gz. Nothing was deployed."
+sums="$here/checksums.txt"
+[ -f "$sums" ] || die "checksums.txt is missing next to this script. Nothing was deployed."
+expected="$(awk -v f="$bundle.tar.gz" '{ name = $2; sub(/^\*/, "", name); if (name == f) print $1 }' "$sums")"
+[ -n "$expected" ] || die "checksums.txt has no pinned digest for $bundle.tar.gz (relay ${RELAY_VERSION}). Get a newer copy of this kit. Nothing was deployed."
 actual="$(sha256_of "$work/$bundle.tar.gz")"
 if [ "$actual" != "$expected" ]; then
-  die "checksum mismatch for $bundle.tar.gz. The download is not the published bundle. Nothing was deployed."
+  die "checksum mismatch for $bundle.tar.gz. The download is not the bundle this kit pins. Nothing was deployed."
 fi
 echo "Checksum OK."
 

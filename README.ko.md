@@ -60,7 +60,7 @@ Node.js(LTS 버전, [nodejs.org](https://nodejs.org))와 무료 [Cloudflare](htt
    ./deploy.sh
    ```
 
-   스크립트는 릴리스에서 릴레이 묶음 파일을 내려받고, 릴리스의 `SHA256SUMS`와 SHA-256이 맞는지 확인한 뒤, 고정된 버전의 wrangler로 배포합니다. 처음 실행하면 스크립트 옆에 `wrangler.toml`이 만들어집니다. 이 파일이 여러분의 설정 파일이며, 다음 실행부터는 그대로 유지됩니다.
+   스크립트는 릴리스에서 릴레이 묶음 파일을 내려받고, 이 키트의 `checksums.txt`에 고정된 SHA-256(릴리스에서 받은 값이 아님)과 맞는지 확인한 뒤, 고정된 버전의 wrangler로 배포합니다. 처음 실행하면 스크립트 옆에 `wrangler.toml`이 만들어집니다. 이 파일이 여러분의 설정 파일이며, 다음 실행부터는 그대로 유지됩니다.
 
 4. 스크립트가 마지막에 출력하는 `wss://` 주소를 복사합니다. `wss://postapad-relay.<나의-서브도메인>.workers.dev/` 같은 모양입니다.
 
@@ -150,7 +150,7 @@ Cloudflare 무료 플랜에는 자체 요청 수와 Durable Object 한도가 있
 
 - **배포 중 "not logged in"이 나옴:** `npx wrangler login`을 실행한 뒤 `./deploy.sh`를 다시 실행하세요.
 - **배포 중 "download failed"가 나옴:** 해당 버전의 릴리스가 아직 공개되지 않았거나 버전이 잘못되었습니다. [postapad/postapad](https://github.com/postapad/postapad/releases)의 Releases 페이지를 확인하세요.
-- **"checksum mismatch"가 나옴:** 내려받은 파일이 공개된 묶음 파일과 다릅니다. 아무것도 배포되지 않았습니다. 스크립트를 다시 실행하고, 계속 실패하면 그 파일은 쓰지 말고 프로젝트 이슈에 알려 주세요.
+- **"checksum mismatch"가 나옴:** 내려받은 파일이 이 키트에 고정된 묶음 파일과 다릅니다. 아무것도 배포되지 않았습니다. 스크립트를 다시 실행하고, 계속 실패하면 그 파일은 쓰지 말고 프로젝트 이슈에 알려 주세요.
 - **Postapad가 연결하지 못한다고 말함:** 주소가 `wss://`로 시작하고 `/`로 끝나는지 확인하세요. 브라우저에서 `https://` 버전이 열리는지(Cloudflare), 또는 `/healthz`가 `ok`를 주는지(Docker) 보세요.
 - **Docker: 인증서 오류 또는 응답 없음:** 도메인이 이 컴퓨터를 가리키는지, 80·443 포트가 열려 있는지 확인하고, `docker compose logs caddy`에 오류가 없는지 보세요. 처음에는 Caddy가 인증서를 받는 데 몇 분 걸릴 수 있습니다.
 - **Docker: 실행할 때 "invalid reference format"이 나옴:** 키트에 아직 이미지 다이제스트가 없습니다. 개발 브랜치 말고 공개된 릴레이 릴리스에서 키트를 받으세요.

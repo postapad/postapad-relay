@@ -60,7 +60,7 @@ You need Node.js (the LTS version from [nodejs.org](https://nodejs.org)) and a f
    ./deploy.sh
    ```
 
-   The script downloads the relay bundle from the release, checks its SHA-256 against the release's `SHA256SUMS`, and deploys it with a pinned version of wrangler. The first run creates `wrangler.toml` next to the script. It is your settings file, and later runs keep it.
+   The script downloads the relay bundle from the release, checks its SHA-256 against the digest pinned in this kit's `checksums.txt` (not one fetched from the release), and deploys it with a pinned version of wrangler. The first run creates `wrangler.toml` next to the script. It is your settings file, and later runs keep it.
 
 4. Copy the `wss://` address that the script prints at the end. It looks like `wss://postapad-relay.<your-subdomain>.workers.dev/`.
 
@@ -150,7 +150,7 @@ The Cloudflare free plan has its own request and Durable Object limits. The rela
 
 - **"not logged in" from deploy:** run `npx wrangler login`, then run `./deploy.sh` again.
 - **"download failed" from deploy:** the release for your relay version is not published yet, or the version is wrong. Check the Releases page of [postapad/postapad](https://github.com/postapad/postapad/releases).
-- **"checksum mismatch":** the download is not the published bundle. Nothing was deployed. Run the script again; if it still fails, do not use the bundle and ask in the project's issues.
+- **"checksum mismatch":** the download is not the bundle this kit pins. Nothing was deployed. Run the script again; if it still fails, do not use the bundle and ask in the project's issues.
 - **Postapad says it cannot connect:** check that the address starts with `wss://`, that it ends with `/`, and that `https://` version of it opens in a browser (Cloudflare) or `/healthz` answers `ok` (Docker).
 - **Docker: certificate error or no answer:** the domain must point at this machine, ports 80 and 443 must be open, and `docker compose logs caddy` should show no errors. Caddy needs a few minutes the first time.
 - **Docker: "invalid reference format" when starting:** the kit's compose file has no image digest yet. Get the kit from a published relay release instead of a development branch.

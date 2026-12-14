@@ -1,0 +1,3 @@
+# SHA-256 of each relay bundle this kit can deploy. deploy.sh and deploy.ps1 compare the download to these.
+# Add one line per relay version when the kit is updated for it.
+1f969bbfa5dd2cf3ed79900465d083113d038754304e580da7d556b3aa91c90b  postapad-relay-cf-0.1.0.tar.gz
