@@ -3,3 +3,4 @@
 Caddyfile text eol=lf
 *.yaml text eol=lf
 *.toml text eol=lf
+checksums.txt text eol=lf

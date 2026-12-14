@@ -49,7 +49,7 @@ curl -fsSL -o "$work/$bundle.tar.gz" "$base/$bundle.tar.gz" \
 
 sums="$here/checksums.txt"
 [ -f "$sums" ] || die "checksums.txt is missing next to this script. Nothing was deployed."
-expected="$(awk -v f="$bundle.tar.gz" '{ name = $2; sub(/^\*/, "", name); if (name == f) print $1 }' "$sums")"
+expected="$(tr -d '\r' < "$sums" | awk -v f="$bundle.tar.gz" '{ name = $2; sub(/^\*/, "", name); if (name == f) print $1 }')"
 [ -n "$expected" ] || die "checksums.txt has no pinned digest for $bundle.tar.gz (relay ${RELAY_VERSION}). Get a newer copy of this kit. Nothing was deployed."
 actual="$(sha256_of "$work/$bundle.tar.gz")"
 if [ "$actual" != "$expected" ]; then
